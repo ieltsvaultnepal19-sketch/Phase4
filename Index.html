@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS VAULT NEPAL – Section Practice</title>
+    <style>
+        :root {
+            --primary: #1e3c72;
+            --primary-light: #2a5298;
+            --accent: #ff6b35;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #212529;
+            --text-light: #6c757d;
+            --border: #dee2e6;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8, #e9ecef);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .app {
+            max-width: 1000px;
+            width: 100%;
+            background: var(--card);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 24px 32px 16px;
+        }
+        .header h1 { font-size: 1.8rem; font-weight: 700; }
+        .header .subtitle { opacity: 0.9; margin-top: 4px; }
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+        .tab {
+            padding: 8px 18px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            border: none;
+            color: white;
+            transition: 0.2s;
+        }
+        .tab.active {
+            background: white;
+            color: var(--primary);
+        }
+        .content { padding: 32px; }
+        .panel { display: none; }
+        .panel.active { display: block; animation: fade 0.3s; }
+        @keyframes fade { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+        .card { background: var(--bg); border-radius: var(--radius); padding: 20px; margin-bottom: 20px; border: 1px solid var(--border); }
+        .flex { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        button:hover { background: var(--primary-light); }
+        button.secondary { background: white; color: var(--primary); border: 2px solid var(--primary); }
+        button.accent { background: var(--accent); }
+        .timer { font-size: 1.8rem; font-weight: 700; color: var(--primary); margin-left: auto; }
+        textarea { width: 100%; padding: 16px; border-radius: 12px; border: 2px solid var(--border); font-family: inherit; font-size: 1rem; resize: vertical; min-height: 180px; }
+        textarea:focus { outline: none; border-color: var(--primary); }
+        .question-block { background: white; border-radius: 8px; padding: 14px; margin-bottom: 12px; border-left: 4px solid var(--primary); }
+        .radio-group { display: flex; gap: 12px; flex-wrap: wrap; margin: 8px 0; }
+        .radio-group label { background: white; border: 2px solid var(--border); border-radius: 8px; padding: 6px 14px; cursor: pointer; font-size: 0.9rem; }
+        .radio-group input:checked+span { font-weight: bold; color: var(--primary); }
+        .result { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
+        .hidden { display: none !important; }
+        .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 12px; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="header">
+        <h1>IELTS VAULT NEPAL</h1>
+        <div class="subtitle">Daily Section Practice</div>
+        <div class="tabs" id="mainTabs">
+            <button class="tab active" data-panel="listening">🎧 Listening</button>
+            <button class="tab" data-panel="reading">📖 Reading</button>
+            <button class="tab" data-panel="writing">✍️ Writing</button>
+            <button class="tab" data-panel="speaking">🎤 Speaking</button>
+            <button class="tab" data-panel="random">🎲 Random Generator</button>
+        </div>
+    </div>
+    <div class="content">
+        <!-- LISTENING PANEL -->
+        <div class="panel active" id="panel-listening">
+            <h3>Listening Practice – 3 full sets</h3>
+            <select id="listen-set-select" class="tab"><option value="0">Set 1: Hotel Booking</option><option value="1">Set 2: Museum Tour</option><option value="2">Set 3: Course Info</option></select>
+            <button onclick="loadListeningSet()">Load Set</button>
+            <div id="listening-play-area"></div>
+            <div class="flex"><button onclick="submitListeningPractice()">Submit Answers</button><span class="timer" id="listen-timer">30:00</span></div>
+            <div id="listen-feedback"></div>
+        </div>
+        <!-- READING PANEL -->
+        <div class="panel" id="panel-reading">
+            <h3>Reading Practice – 3 passages</h3>
+            <select id="read-set-select" class="tab"><option value="0">Passage 1: Bicycles</option><option value="1">Passage 2: Space Exploration</option><option value="2">Passage 3: Tea History</option></select>
+            <button onclick="loadReadingSet()">Load Passage</button>
+            <div id="reading-passage-box"></div>
+            <div id="reading-questions-box"></div>
+            <div class="flex"><button onclick="submitReadingPractice()">Submit Answers</button><span class="timer" id="read-timer">20:00</span></div>
+            <div id="read-feedback"></div>
+        </div>
+        <!-- WRITING PANEL -->
+        <div class="panel" id="panel-writing">
+            <h3>Writing Task 1 & Task 2</h3>
+            <div class="flex"><button onclick="loadTask1()">Task 1 (Graph)</button><button onclick="loadTask2('opinion')">Task 2 Opinion</button><button onclick="loadTask2('discussion')">Task 2 Discussion</button><button onclick="loadTask2('problem')">Task 2 Problem/Solution</button></div>
+            <div id="writing-prompt"></div>
+            <textarea id="writing-essay" placeholder="Type your essay here..."></textarea>
+            <div id="word-count" style="margin:8px 0;">Words: 0</div>
+            <button onclick="evaluateWriting()">Get Band Feedback</button>
+            <div id="writing-feedback"></div>
+        </div>
+        <!-- SPEAKING PANEL -->
+        <div class="panel" id="panel-speaking">
+            <h3>Speaking Practice – Cue Cards</h3>
+            <select id="cue-card-select" class="tab">
+                <option value="0">Cue Card 1: Memorable Trip</option>
+                <option value="1">Cue Card 2: Favourite Book</option>
+                <option value="2">Cue Card 3: Important Skill</option>
+                <option value="3">Cue Card 4: Gift You Received</option>
+            </select>
+            <button onclick="loadCueCard()">Start This Cue Card</button>
+            <div id="cue-card-display"></div>
+            <div class="flex" id="prep-area"><button id="start-prep">Start 1-min Preparation</button><span class="timer hidden" id="prep-timer">01:00</span></div>
+            <div class="flex hidden" id="rec-area"><button class="accent" id="start-rec">🔴 Start Recording</button><button class="secondary hidden" id="stop-rec">⏹ Stop</button><span class="timer hidden" id="rec-timer">02:00</span></div>
+            <textarea id="speaking-transcript" placeholder="Your transcript will appear here..."></textarea>
+            <button onclick="showPart3()">Show Part 3 Questions</button>
+            <div id="part3-questions"></div>
+        </div>
+        <!-- RANDOM GENERATOR PANEL -->
+        <div class="panel" id="panel-random">
+            <h3>Random Question Generator</h3>
+            <div class="flex">
+                <select id="rand-section"><option value="listening">Listening</option><option value="reading">Reading</option><option value="writing">Writing</option><option value="speaking">Speaking</option></select>
+                <select id="rand-quantity"><option value="3">3</option><option value="5">5</option><option value="10">10</option></select>
+                <button onclick="generateRandomSet()">Generate</button>
+            </div>
+            <div id="random-output"></div>
+        </div>
+    </div>
+</div>
+<script>
+// ---------- TABS ----------
+document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const panelId = 'panel-' + btn.dataset.panel;
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(panelId).classList.add('active');
+    });
+});
+
+// ---------- GLOBAL HELPERS ----------
+function startTimer(elementId, minutes, callback) {
+    let seconds = minutes * 60;
+    const el = document.getElementById(elementId);
+    const run = () => {
+        const m = Math.floor(seconds/60), s = seconds%60;
+        el.textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+        if (seconds <= 0) { if (callback) callback(); return; }
+        seconds--;
+        setTimeout(run, 1000);
+    };
+    run();
+}
+
+// ---------- SPEECH SYNTHESIS ----------
+function speakText(text, voicePreference) {
+    const synth = window.speechSynthesis;
+    const voices = synth.getVoices();
+    let voice = voices[0];
+    if (voicePreference === 'female') voice = voices.find(v => v.name.includes('Female')) || voice;
+    else if (voicePreference === 'male') voice = voices.find(v => v.name.includes('Male')) || voice;
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.voice = voice;
+    utter.rate = 0.9;
+    synth.speak(utter);
+}
+
+// ================== LISTENING PRACTICE ==================
+const listeningSets = [
+    { // Set 1
+        audio: [
+            { spk:'female', txt:'Good afternoon, Sunny Hotel. How may I help you?' },
+            { spk:'male', txt:'Hi, I’d like to book a room for the weekend.' },
+            { spk:'female', txt:'Certainly. Name, please?' },
+            { spk:'male', txt:'David Thompson.' },
+            { spk:'female', txt:'We have a single with garden view or a double facing the courtyard.' },
+            { spk:'male', txt:'The double room, please.' },
+            { spk:'female', txt:'That’s $120 per night with breakfast.' }
+        ],
+        questions: [
+            { q:'Hotel name?', type:'text', ans:'Sunny Hotel' },
+            { q:'Room type chosen?', type:'text', ans:'double room' },
+            { q:'Price per night?', type:'text', ans:'$120' }
+        ]
+    },
+    { // Set 2
+        audio: [
+            { spk:'female', txt:'Welcome to the City Museum. The special exhibition Ancient Civilizations is on the second floor.' },
+            { spk:'female', txt:'Use the elevator near the main entrance. It’s open until 6 PM, last entry 5:30 PM.' }
+        ],
+        questions: [
+            { q:'Where is the exhibition?', options:['A) First floor','B) Second floor','C) Basement'], ans:1 },
+            { q:'How to reach it?', options:['A) Stairs','B) Elevator','C) Escalator'], ans:1 },
+            { q:'Last entry time?', options:['A) 5:30 PM','B) 6:00 PM','C) 5:00 PM'], ans:0 }
+        ]
+    },
+    { // Set 3
+        audio: [
+            { spk:'male', txt:'Hello, I’m calling about the photography course. It starts on July 15th and runs for 8 weeks.' },
+            { spk:'male', txt:'The fee is $350 and you need to bring your own camera.' }
+        ],
+        questions: [
+            { q:'Start date?', type:'text', ans:'July 15th' },
+            { q:'Duration?', type:'text', ans:'8 weeks' },
+            { q:'What to bring?', type:'text', ans:'camera' }
+        ]
+    }
+];
+
+function loadListeningSet() {
+    const idx = document.getElementById('listen-set-select').value;
+    const set = listeningSets[idx];
+    let html = '<div class="card"><button onclick="playListeningAudio('+idx+')">🔊 Play Audio</button></div>';
+    html += set.questions.map((q,i) => {
+        if (q.options) {
+            return `<div class="question-block"><strong>${q.q}</strong><div class="radio-group">`+
+                q.options.map((opt,oi)=>`<label><input type="radio" name="lq${i}" value="${oi}"> <span>${opt}</span></label>`).join('')+'</div></div>';
+        } else {
+            return `<div class="question-block"><strong>${q.q}</strong> <input type="text" id="ltxt${i}" placeholder="Your answer"></div>`;
+        }
+    }).join('');
+    document.getElementById('listening-play-area').innerHTML = html;
+    clearInterval(window.listenTimerId);
+    document.getElementById('listen-timer').textContent = '30:00';
+    window.listenTimerId = setInterval(() => { /* implement countdown later? we'll use simple start timer */ }, 1000);
+    startTimer('listen-timer', 30, ()=>{});
+}
+function playListeningAudio(idx) {
+    const set = listeningSets[idx];
+    let i = 0;
+    function next() {
+        if (i >= set.audio.length) return;
+        const line = set.audio[i];
+        speakText(line.txt, line.spk);
+        i++;
+        setTimeout(next, 2500);
+    }
+    next();
+}
+function submitListeningPractice() {
+    const idx = document.getElementById('listen-set-select').value;
+    const set = listeningSets[idx];
+    let score = 0;
+    set.questions.forEach((q,i) => {
+        if (q.options) {
+            const sel = document.querySelector(`input[name="lq${i}"]:checked`);
+            if (sel && parseInt(sel.value) === q.ans) score++;
+        } else {
+            const inp = document.getElementById(`ltxt${i}`);
+            if (inp && inp.value.trim().toLowerCase() === q.ans.toLowerCase()) score++;
+        }
+    });
+    document.getElementById('listen-feedback').innerHTML = `<div class="card result">Score: ${score}/${set.questions.length}</div>`;
+}
+
+// ================== READING PRACTICE ==================
+const readingPassages = [
+    { title:'History of the Bicycle', text:'The earliest bicycle, the dandy horse (1817), had no pedals. In the 1860s, pedals were added to the front wheel, creating the velocipede. The 1870s brought the high-wheel penny-farthing, which was fast but dangerous. The safety bicycle of the 1880s had equal-sized wheels and a chain drive. Pneumatic tires (1888) improved comfort. Today, electric bikes are popular.' },
+    { title:'Space Exploration', text:'The first human in space was Yuri Gagarin in 1961. The Apollo 11 mission landed on the Moon in 1969. The International Space Station (ISS) has been continuously occupied since 2000. Private companies like SpaceX now launch satellites and plan missions to Mars.' },
+    { title:'History of Tea', text:'Tea originated in China over 4,000 years ago. It was first used as a medicinal drink. During the Tang dynasty, tea became a popular beverage. The British introduced tea to India in the 19th century, leading to large plantations in Assam and Darjeeling.' }
+];
+const readingQuestions = [
+    [ // Passage 1
+        { type:'TFNG', q:'The dandy horse had pedals.', ans:'False' },
+        { type:'MCQ', q:'What was the advantage of the penny-farthing?', options:['Safety','Speed','Comfort'], ans:1 },
+        { type:'Head', q:'Paragraph 2 heading', headings:['i. Rise of safety bicycle','ii. Modern bikes','iii. First pedal bike'], ans:0 }
+    ],
+    [ // Passage 2
+        { type:'TFNG', q:'Yuri Gagarin went to the Moon.', ans:'False' },
+        { type:'MCQ', q:'When did ISS occupation start?', options:['1969','2000','2010'], ans:1 },
+        { type:'Head', q:'Paragraph 2 heading', headings:['i. Early space flights','ii. ISS and private space','iii. Moon landing'], ans:1 }
+    ],
+    [ // Passage 3
+        { type:'TFNG', q:'Tea was first drunk in India.', ans:'False' },
+        { type:'MCQ', q:'Which dynasty popularized tea?', options:['Shang','Tang','Ming'], ans:1 },
+        { type:'Head', q:'Paragraph 2 heading', headings:['i. British introduction to India','ii. Chinese origins','iii. Tea ceremonies'], ans:0 }
+    ]
+];
+function loadReadingSet() {
+    const idx = document.getElementById('read-set-select').value;
+    document.getElementById('reading-passage-box').innerHTML = `<div class="card"><h4>${readingPassages[idx].title}</h4><p>${readingPassages[idx].text}</p></div>`;
+    const qs = readingQuestions[idx];
+    let html = '';
+    qs.forEach((q,i) => {
+        html += '<div class="question-block"><strong>'+q.q+'</strong>';
+        if (q.type === 'TFNG') {
+            html += '<div class="radio-group"><label><input type="radio" name="rq'+i+'" value="True"> True</label><label><input type="radio" name="rq'+i+'" value="False"> False</label><label><input type="radio" name="rq'+i+'" value="Not Given"> Not Given</label></div>';
+        } else if (q.type === 'MCQ') {
+            html += '<div class="radio-group">'+q.options.map((opt,oi)=>`<label><input type="radio" name="rq${i}" value="${oi}"> ${opt}</label>`).join('')+'</div>';
+        } else if (q.type === 'Head') {
+            html += '<select id="rhead'+i+'"><option value="">--Select--</option>'+q.headings.map((h,hi)=>`<option value="${hi}">${h}</option>`).join('')+'</select>';
+        }
+        html += '</div>';
+    });
+    document.getElementById('reading-questions-box').innerHTML = html;
+    startTimer('read-timer', 20, ()=>{});
+}
+function submitReadingPractice() {
+    const idx = document.getElementById('read-set-select').value;
+    const qs = readingQuestions[idx];
+    let score = 0;
+    qs.forEach((q,i) => {
+        if (q.type === 'TFNG' || q.type === 'MCQ') {
+            const sel = document.querySelector(`input[name="rq${i}"]:checked`);
+            if (sel && (sel.value === q.ans.toString())) score++;
+        } else if (q.type === 'Head') {
+            const sel = document.getElementById('rhead'+i);
+            if (sel && parseInt(sel.value) === q.ans) score++;
+        }
+    });
+    document.getElementById('read-feedback').innerHTML = `<div class="card result">Score: ${score}/${qs.length}</div>`;
+}
+
+// ================== WRITING ==================
+function loadTask1() {
+    document.getElementById('writing-prompt').innerHTML = `<h4>Task 1: Bar Chart</h4><p>Summarise the information by selecting and reporting the main features.</p>
+    <svg viewBox="0 0 400 200" width="300"><rect x="30" y="120" width="50" height="80" fill="#2a5298"/><rect x="110" y="60" width="50" height="140" fill="#2a5298"/><rect x="190" y="90" width="50" height="110" fill="#2a5298"/><rect x="270" y="30" width="50" height="170" fill="#2a5298"/>
+    <text x="45" y="220">2010</text><text x="125" y="220">2015</text><text x="205" y="220">2020</text><text x="285" y="220">2025</text></svg>`;
+}
+function loadTask2(type) {
+    let prompt = '';
+    if (type === 'opinion') prompt = 'Some people think that governments should spend money on railways rather than roads. To what extent do you agree or disagree?';
+    else if (type === 'discussion') prompt = 'Some believe that technology makes life too complex, and we should live simpler lives. Discuss both views and give your opinion.';
+    else prompt = 'Pollution in cities is a growing problem. What are the causes and what measures can be taken to solve it?';
+    document.getElementById('writing-prompt').innerHTML = `<h4>Task 2 – ${type}</h4><p>${prompt}</p>`;
+}
+const writingEssay = document.getElementById('writing-essay');
+writingEssay.addEventListener('input', () => {
+    const wc = writingEssay.value.trim().split(/\s+/).filter(w=>w.length>0).length;
+    document.getElementById('word-count').textContent = `Words: ${wc}`;
+});
+function evaluateWriting() {
+    const text = writingEssay.value;
+    const words = text.trim().split(/\s+/).filter(w=>w.length>0);
+    const wc = words.length;
+    const sentences = text.split(/[.!?]+/).filter(s=>s.trim());
+    const avgSentLen = sentences.length ? (wc / sentences.length) : 0;
+    const linkWords = ['however','therefore','moreover','furthermore','consequently'];
+    let linkCount = 0;
+    words.forEach(w => { if (linkWords.includes(w.toLowerCase())) linkCount++; });
+    const unique = new Set(words.map(w=>w.toLowerCase()));
+    const vocabRatio = unique.size / (wc||1);
+    let grammarErr = 0;
+    if (/is are/.test(text)) grammarErr++;
+    let ta=5, cc=5, lr=5, gra=5;
+    if (wc >= 250) ta = 6; if (wc >= 300 && sentences.length>=5) ta = 7;
+    if (linkCount >= 3) cc = 6; if (linkCount >= 5 && avgSentLen > 15) cc = 7;
+    if (vocabRatio > 0.7) lr = 6; if (vocabRatio > 0.8) lr = 7;
+    if (grammarErr === 0) gra = 6; if (sentences.length>5 && avgSentLen>12) gra = 7;
+    const overall = (ta+cc+lr+gra)/4;
+    document.getElementById('writing-feedback').innerHTML = `<div class="card">
+        <h4>Band Feedback</h4>
+        <p>Task Achievement: ${ta} | Cohesion: ${cc} | Lexical: ${lr} | Grammar: ${gra}</p>
+        <p class="result">Estimated Overall: ${overall.toFixed(1)}</p></div>`;
+}
+
+// ================== SPEAKING ==================
+const cueCards = [
+    { card:'Describe a memorable trip you have taken. (where, who with, what you did, why memorable)', part3:['Why do people travel?','How has tourism changed?'] },
+    { card:'Describe your favourite book. (title, author, what it is about, why you like it)', part3:['Are e-books better than paper?','Why should children read?'] },
+    { card:'Describe a skill you would like to learn. (what, how you would learn it, why useful)', part3:['What skills are important today?','Should schools teach practical skills?'] },
+    { card:'Describe a gift you received that you liked. (what it was, who gave it, why special)', part3:['What gifts do children like?','Is gift-giving important?'] }
+];
+function loadCueCard() {
+    const idx = document.getElementById('cue-card-select').value;
+    document.getElementById('cue-card-display').innerHTML = `<div class="card"><h4>Cue Card</h4><p>${cueCards[idx].card}</p></div>`;
+    document.getElementById('prep-area').classList.remove('hidden');
+    document.getElementById('rec-area').classList.add('hidden');
+    clearInterval(window.prepInterval);
+}
+document.getElementById('start-prep').addEventListener('click', ()=>{
+    let sec=60;
+    const timerEl = document.getElementById('prep-timer');
+    timerEl.classList.remove('hidden');
+    timerEl.textContent='01:00';
+    window.prepInterval = setInterval(() => {
+        sec--;
+        timerEl.textContent = `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+        if(sec<=0) { clearInterval(window.prepInterval); timerEl.classList.add('hidden'); document.getElementById('rec-area').classList.remove('hidden'); }
+    },1000);
+});
+let recognition;
+document.getElementById('start-rec').addEventListener('click', ()=>{
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) { alert('Speech recognition not supported. Type your answer.'); return; }
+    recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    let final = '';
+    recognition.onresult = e => {
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+            if (e.results[i].isFinal) final += e.results[i][0].transcript + ' ';
+        }
+        document.getElementById('speaking-transcript').value = final;
+    };
+    recognition.start();
+    document.getElementById('start-rec').classList.add('hidden');
+    document.getElementById('stop-rec').classList.remove('hidden');
+    let sec=120;
+    const timerEl = document.getElementById('rec-timer');
+    timerEl.classList.remove('hidden');
+    timerEl.textContent='02:00';
+    const recInterval = setInterval(() => {
+        sec--;
+        timerEl.textContent = `${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+        if(sec<=0) { clearInterval(recInterval); stopRec(); }
+    },1000);
+    window.recInterval = recInterval;
+});
+document.getElementById('stop-rec').addEventListener('click', stopRec);
+function stopRec() {
+    if (recognition) recognition.stop();
+    clearInterval(window.recInterval);
+    document.getElementById('rec-timer').classList.add('hidden');
+    document.getElementById('stop-rec').classList.add('hidden');
+}
+function showPart3() {
+    const idx = document.getElementById('cue-card-select').value;
+    const qs = cueCards[idx].part3;
+    document.getElementById('part3-questions').innerHTML = '<div class="card"><h4>Part 3 Questions</h4><ul>'+qs.map(q=>'<li>'+q+'</li>').join('')+'</ul></div>';
+}
+
+// ================== RANDOM GENERATOR ==================
+const randPools = {
+    listening: [
+        { audio:'The library is on the second floor.', q:'Where is the library?', ans:'second floor' },
+        { audio:'You can borrow up to 5 books.', q:'How many books?', ans:'5' },
+        { audio:'The train leaves at 8:45 AM.', q:'Departure time?', ans:'8:45 AM' },
+        { audio:'The restaurant is closed on Mondays.', q:'Closed day?', ans:'Monday' },
+        { audio:'Tickets cost $15 for adults.', q:'Ticket price?', ans:'$15' },
+        { audio:'The museum opens at 10 o’clock.', q:'Opening time?', ans:'10 o’clock' },
+        { audio:'Please go to gate number 4.', q:'Which gate?', ans:'4' },
+        { audio:'The meeting is in room 12.', q:'Room number?', ans:'12' },
+        { audio:'She bought three apples.', q:'How many apples?', ans:'3' },
+        { audio:'The film starts at 7:30 PM.', q:'Start time?', ans:'7:30 PM' }
+    ],
+    reading: [
+        { text:'The Amazon rainforest produces 20% of the world’s oxygen.', q:'True or False? The Amazon produces 30% of oxygen.', ans:'False' },
+        { text:'Water boils at 100°C at sea level.', q:'Boiling point?', ans:'100°C' },
+        { text:'The Great Wall of China is over 13,000 miles long.', q:'Length?', ans:'13,000 miles' },
+        { text:'Shakespeare wrote 37 plays.', q:'How many plays?', ans:'37' },
+        { text:'Mount Everest is 8,848 meters high.', q:'Height?', ans:'8,848 meters' }
+    ],
+    writing: [
+        { type:'task1', desc:'Bar chart – Tourist arrivals in Nepal (2010-2020)' },
+        { type:'task2', desc:'Opinion: Is social media harmful to teenagers?' },
+        { type:'task1', desc:'Line graph – Average temperature in Kathmandu' },
+        { type:'task2', desc:'Discussion: Should university education be free?' }
+    ],
+    speaking: [
+        { card:'Describe a person who has influenced you.' },
+        { card:'Describe a place you would like to visit.' },
+        { card:'Describe an interesting job you know.' },
+        { card:'Describe a happy childhood memory.' }
+    ]
+};
+function generateRandomSet() {
+    const section = document.getElementById('rand-section').value;
+    const qty = parseInt(document.getElementById('rand-quantity').value);
+    const pool = randPools[section];
+    const selected = [];
+    const used = new Set();
+    while (selected.length < qty) {
+        const i = Math.floor(Math.random() * pool.length);
+        if (!used.has(i)) { selected.push(pool[i]); used.add(i); }
+    }
+    let html = '';
+    if (section === 'listening' || section === 'reading') {
+        selected.forEach((item, idx) => {
+            html += `<div class="question-block"><strong>Q${idx+1}: ${item.q}</strong><br>`;
+            if (section==='listening') html += `<button onclick="speakText('${item.audio.replace(/'/g,"\\'")}', 'female')">Play audio</button>`;
+            html += `<input type="text" id="randans${idx}" placeholder="Your answer"></div>`;
+        });
+        html += `<button onclick="checkRandomAnswers('${section}')">Submit</button>`;
+        html += `<div id="rand-feedback"></div>`;
+    } else if (section === 'writing') {
+        selected.forEach(item => html += `<div class="card"><strong>${item.type.toUpperCase()}:</strong> ${item.desc}</div>`);
+        html += '<textarea id="rand-writing" placeholder="Write here..."></textarea>';
+    } else if (section === 'speaking') {
+        selected.forEach(item => html += `<div class="card"><strong>Cue Card:</strong> ${item.card}</div>`);
+    }
+    document.getElementById('random-output').innerHTML = html;
+    window.randomSelected = selected;
+}
+function checkRandomAnswers(section) {
+    const selected = window.randomSelected;
+    let score = 0;
+    selected.forEach((item, idx) => {
+        const ans = document.getElementById('randans'+idx)?.value?.trim().toLowerCase();
+        if (ans === item.ans.toLowerCase()) score++;
+    });
+    document.getElementById('rand-feedback').innerHTML = `<div class="card result">Score: ${score}/${selected.length}</div>`;
+}
+// Initial load
+loadListeningSet();
+</script>
+</body>
+</html>
